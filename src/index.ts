@@ -36,6 +36,8 @@ import { ServiceFactory } from "./services/service-factory.js";
 import { TrelloService } from "./services/trello-service.js";
 import { trelloTools } from "./tools/trello-tools.js";
 import { trelloToolHandlers } from "./tools/trello-tool-handlers.js";
+import { formatToolResponse } from "./utils/response-formatter.js";
+import { ResponseFormat } from "./types/format-types.js";
 
 // Redirect console.log and console.error to stderr to avoid interfering with MCP protocol
 const originalConsoleLog = console.log;
@@ -125,6 +127,8 @@ async function main() {
         server.setRequestHandler(CallToolRequestSchema, async (request) => {
             try {
                 const toolName = request.params.name;
+                const args = request.params.arguments || {};
+
                 // Use type assertion to tell TypeScript that toolName is a valid key
                 const handler = trelloToolHandlers[toolName as keyof typeof trelloToolHandlers];
 
@@ -135,15 +139,21 @@ async function main() {
                     );
                 }
 
+                // Extract format parameter (default: json for backwards compatibility)
+                const format = (args as { format?: ResponseFormat }).format || "json";
+
                 // Execute the tool handler with the provided arguments
-                const result = await handler(request.params.arguments);
+                const result = await handler(args);
+
+                // Format the response based on requested format
+                const formattedText = formatToolResponse(toolName, result, format);
 
                 // Return the result
                 return {
                     content: [
                         {
                             type: "text",
-                            text: JSON.stringify(result, null, 2)
+                            text: formattedText
                         }
                     ]
                 };

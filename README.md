@@ -12,6 +12,7 @@ Credentials are stored securely in your OS credential manager, not in plaintext 
 - **Comprehensive API Coverage**: Support for all major Trello operations
 - **Type Safety**: Full TypeScript support with proper typing for Trello objects
 - **Error Handling**: Robust error management throughout the codebase
+- **Token-Optimized Responses**: Optional compact format reduces response tokens by ~50%
 
 ## Getting Started
 
@@ -176,6 +177,52 @@ Add to your Claude Desktop config (`claude_desktop_config.json`):
 - `create_checkitem` - Create a new checkitem on a checklist
 - `update_checkitem` - Update a checkitem on a checklist
 - `delete_checkitem` - Delete a checkitem from a checklist
+
+## Response Format Option
+
+All tools support an optional `format` parameter to control response verbosity:
+
+| Format | Description | Use Case |
+|--------|-------------|----------|
+| `json` (default) | Full JSON object | When you need complete data or downstream parsing |
+| `compact` | Token-optimized string/table | Reduce token usage by ~50% |
+
+### Examples
+
+**JSON format (default):**
+```json
+{
+  "id": "abc123",
+  "name": "Fix login bug",
+  "idList": "list456",
+  "due": "2024-12-31T12:00:00.000Z",
+  "dueComplete": false,
+  ...
+}
+```
+
+**Compact format (single resource):**
+```
+id=abc123 name="Fix login bug" list=list456 due=Dec31 done=no url=trello.com/c/abc123
+```
+
+**Compact format (array of resources):**
+```
+| id | name | list | due | done | labels |
+|---|---|---|---|---|---|
+| abc | Fix login bug | list1 | Dec 31 | no | bug |
+| def | Add OAuth | list1 | Jan 5 | no | feature |
+```
+
+### Usage
+
+Pass `format: "compact"` to any tool:
+```json
+{
+  "cardId": "abc123",
+  "format": "compact"
+}
+```
 
 ## Security
 
